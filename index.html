@@ -1,0 +1,114 @@
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Consensus | Media Auditing Tool</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+      // Crucial: Tell Tailwind to use 'class' instead of 'media' for dark mode
+      tailwind.config = {
+        darkMode: 'class',
+      }
+      
+      // Support light/dark mode before hydration to prevent flash
+      if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    </script>
+    <style>
+      body {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        overflow-x: hidden;
+      }
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent; 
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #94a3b8; 
+        border-radius: 10px;
+      }
+      .dark ::-webkit-scrollbar-thumb {
+        background: #1e293b;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #64748b; 
+      }
+      .dark ::-webkit-scrollbar-thumb:hover {
+        background: #334155;
+      }
+      .scrollbar-none::-webkit-scrollbar {
+        display: none;
+      }
+
+      /* Print Optimization */
+      @media print {
+        nav, footer, button, .no-print {
+          display: none !important;
+        }
+        body {
+          background: white !important;
+          color: black !important;
+        }
+        main {
+          padding-top: 0 !important;
+        }
+        .dark main {
+          color: black !important;
+        }
+        .grid {
+          display: block !important;
+        }
+        aside, .lg\:col-span-8 {
+          width: 100% !important;
+          margin-bottom: 2rem;
+        }
+        .flex {
+          display: block !important;
+        }
+        .snap-x {
+          overflow: visible !important;
+        }
+        .PublicationPanel {
+          break-inside: avoid;
+          margin-bottom: 2rem;
+          min-width: auto !important;
+        }
+      }
+    </style>
+    <link rel="stylesheet" href="/index.css">
+  </head>
+  <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-200 transition-colors duration-300">
+    <!-- Patch DOM methods to prevent React crash when Google Translate modifies the DOM -->
+    <script>
+      if (typeof Node !== 'undefined') {
+        const _insertBefore = Node.prototype.insertBefore;
+        Node.prototype.insertBefore = function(newNode, refNode) {
+          if (refNode && refNode.parentNode !== this) {
+            console.warn('[DOM Compat] insertBefore: reference node not a child, appending instead.');
+            return this.appendChild(newNode);
+          }
+          return _insertBefore.call(this, newNode, refNode);
+        };
+        const _removeChild = Node.prototype.removeChild;
+        Node.prototype.removeChild = function(child) {
+          if (child.parentNode !== this) {
+            console.warn('[DOM Compat] removeChild: node not a child, skipping.');
+            return child;
+          }
+          return _removeChild.call(this, child);
+        };
+      }
+    </script>
+    <div id="root"></div>
+  <script type="module" src="/index.tsx"></script>
+</body>
+</html>
